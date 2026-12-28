@@ -65,6 +65,27 @@ Where two states meet, `rem.py` prints the height difference between them.
 - Steep, dammed, tidal or braided reaches suit this method less. Coe's
   [cross-section method](https://dancoecarto.com/creating-rems-in-qgis-the-cross-section-method) is the alternative.
 
+## Credits and licences
+
+Method: Dan Coe's REM tutorials, linked at the end of this page.
+
+All elevation data were downloaded on 28 December 2026 and changed: heights were recalculated relative to the river, then coloured and shaded.
+The data owners do not endorse these maps. This covers the picture above and the maps listed here.
+
+| Maps | Source | Licence |
+|---|---|---|
+| Loire, Garonne | IGN, [MNT LiDAR HD](https://www.data.gouv.fr/datasets/mnt-lidar-hd), listed there as last updated on 30 September 2026 | [Licence Ouverte 2.0](https://www.etalab.gouv.fr/wp-content/uploads/2018/11/open-licence.pdf) |
+| Rhine, west bank | © GeoBasis-DE / LVermGeoRP 2026, dl-de/by-2-0, [www.lvermgeo.rlp.de](https://lvermgeo.rlp.de/geodaten-geoshop/open-data/) [Daten bearbeitet] | [dl-de/by-2-0](https://www.govdata.de/dl-de/by-2-0) |
+| Rhine, east bank | Datenquelle: LGL, [www.lgl-bw.de](https://www.lgl-bw.de/Produkte/Open-Data/), dl-de/by-2-0, changed | [dl-de/by-2-0](https://www.govdata.de/dl-de/by-2-0) |
+| Danube at Straubing | Bayerische Vermessungsverwaltung – [www.geodaten.bayern.de](https://geodaten.bayern.de/opengeodata/OpenDataDetail.html?pn=dgm1), changed | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Danube at Vienna | © BEV, [ALS DTM 1 m, reference date 15 September 2024](https://data.bev.gv.at/geonetwork/srv/api/records/5ce253fc-b7c5-4362-97af-6556c18a45d9), changed | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Severn, Wye | Welsh Government and Natural Resources Wales, via [DataMapWales](https://datamap.gov.wales/maps/lidar-data-download/). Contains public sector information licensed under the Open Government Licence v3.0 | [OGL v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/) |
+| Trent | © Environment Agency copyright and/or database right, [LIDAR Composite DTM 1 m](https://www.data.gov.uk/search?q=LIDAR+Composite+DTM+1m). Contains public sector information licensed under the Open Government Licence v3.0 | [OGL v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/) |
+| Ebro | © Gobierno de Navarra, [IDENA](https://idena.navarra.es), changed | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+
+River lines, water outlines and names: © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), available under the Open Database License.
+Minimaps: made with [Natural Earth](https://www.naturalearthdata.com), public domain.
+
 ## Tutorials read
 
 [Preparing lidar DEMs](https://dancoecarto.com/downloading-and-preparing-lidar-dems-for-rem-processing) ·

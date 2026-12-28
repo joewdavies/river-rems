@@ -117,10 +117,11 @@ def minimap(river, tall, palette):
 def main(name, scale, portrait=False):
     river = RIVERS[name]
     x0, y0, x1, y1 = river["bounds"]
-    left = 0  # metres cut off on the left
+    left = above = 0  # metres cut off on the left and at the top
     if portrait:
         river = {k: v for k, v in river.items() if k != "minimap"} | river["portrait"]
-        left = river["left"]
+        left, above = river["left"], river.get("above", 0)
+        y1 -= above
         x0, x1 = x0 + left, x0 + left + 0.8 * (y1 - y0)
     cell = river["cell"] * scale
     palette = PALETTES[river["palette"]]
@@ -131,7 +132,7 @@ def main(name, scale, portrait=False):
     def read(path):
         with rasterio.open(os.path.join(HERE, path, name, "rem.tif" if path == "output" else "dem.tif")) as f:
             z = f.read(1, out_shape=(f.height // scale, f.width // scale), resampling=Resampling.average)
-            return z[:, round(left / cell):round((left + x1 - x0) / cell)]
+            return z[round(above / cell):, round(left / cell):round((left + x1 - x0) / cell)]
 
     rem, dem = read("output"), read("data")
 

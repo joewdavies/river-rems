@@ -66,7 +66,8 @@ RIVERS = {
         north_at=(96, 6.6),
         # (kind, name, metres east and north of the south-west corner, size, angle of a water name or side of a place name)
         portrait=dict(
-            left=9600,
+            left=10750,
+            above=1950,
             title_at=(2.5, 9.5),
             legend_at=(2.5, 44.9),
             north_at=(42.5, 6.6),

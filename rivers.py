@@ -79,6 +79,21 @@ RIVERS = {
                 ("place", "La Motte-Saint-Jean", 14911, 5788, 1.32, "w"),
             ],
         ),
+        story=dict(
+            left=13000,
+            above=2250,
+            title_at=(2.5, 17),
+            north_at=(42.5, 14.5),
+            legend_at=(2.5, 57),
+            author_width=17,
+            credit_width=17,
+            labels=[
+                ("water", "A r r o u x", 16450, 6650, 1.43, 58),
+                ("water", "←", 16130, 6130, 1.43, 58),
+                ("place", "Digoin", 16075, 4160, 1.8, "e"),
+                ("place", "La Motte-Saint-Jean", 14911, 5788, 1.32, "w"),
+            ],
+        ),
         minimap=("FRA", "Loire"),
         minimap_at=(4, 27, 12),
         labels=[
@@ -135,6 +150,9 @@ RIVERS = {
             ("place", "Otterstadt", 14116, 14472, 1.1, "w"),
             ("place", "Waghäusel", 18796, 602, 1.1, "e"),
         ],
+        story=dict(
+            left=8000, title_at=(2.5, 17), north_at=(22.5, 14.5), legend_at=(2.5, 28), credit_width=13, author_width=17,
+        ),
     ),
     "danube-straubing": dict(
         source=BAVARIA,
@@ -172,6 +190,14 @@ RIVERS = {
             ("place", "Straßkirchen", 12278, 767, 1.1, "w"),
             ("place", "Niederwinkling", 17398, 7089, 1.1, "w"),
         ],
+        story=dict(
+            left=9500, title_at=(15, 15.8), north_at=(42.5, 14.5), legend_at=(2.5, 59.5), credit_width=30,
+            labels=[
+                ("water", "D o n a u", 14250, 7350, 1.7, -36),
+                ("water", "→", 15000, 6800, 1.7, -36),
+                ("place", "Irlbach", 14456, 2049, 1.32, "w"),
+            ],
+        ),
     ),
     "garonne-castelsarrasin": dict(
         source=IGN,
@@ -210,6 +236,9 @@ RIVERS = {
             ("place", "Saint-Porquier", 14907, 4595, 1.1, "e"),
             ("place", "La Ville-Dieu-du-Temple", 18234, 7977, 1.1, "w"),
         ],
+        story=dict(
+            left=5000, title_at=(2.5, 48.5), north_at=(42.5, 14.5), legend_at=(2.5, 58), credit_width=28,
+        ),
     ),
     "severn-welshpool": dict(
         source=WALES,
@@ -249,6 +278,13 @@ RIVERS = {
             ("place", "Kingswood", 12101, 3408, 1.1, "e"),
             ("place", "Castle Caereinion", 4459, 6492, 1.1, "e"),
         ],
+        story=dict(
+            left=7600, title_at=(2.5, 17), north_at=(42.5, 51), legend_at=(21, 56), author_width=20, credit_width=20,
+            labels=[
+                ("water", "S e v e r n", 10656, 3564, 1.9, 62),
+                ("water", "→", 11160, 4496, 1.9, 62),
+            ],
+        ),
     ),
     "wye-glasbury": dict(
         source=WALES,
@@ -290,6 +326,14 @@ RIVERS = {
             ("place", "Llanigon", 11774, 4013, 1.1, "e"),
             ("place", "Three Cocks", 7602, 1276, 1.1, "e"),
         ],
+        story=dict(
+            left=8500, title_at=(2.5, 15.5), north_at=(42.5, 51), legend_at=(20.5, 55), author_width=20, credit_width=20,
+            labels=[
+                ("water", "W y e", 9050, 5150, 1.87, 40),
+                ("water", "→", 9480, 5510, 1.87, 40),
+                ("place", "Llanigon", 11774, 4013, 1.32, "e"),
+            ],
+        ),
     ),
     "trent-newark": dict(
         source=ENGLAND,
@@ -340,6 +384,15 @@ RIVERS = {
             ("place", "Bleasby", 9274, 1745, 1.1, "w"),
             ("place", "Thurgarton", 7293, 1228, 1.1, "w"),
         ],
+        story=dict(
+            left=10000, title_at=(2.5, 17), north_at=(42.5, 66), legend_at=(2.5, 27),
+            labels=[
+                ("place", "Averham", 14270, 6570, 1.32, "w"),
+                ("place", "Rolleston", 12067, 4629, 1.32, "w"),
+                ("place", "Fiskerton", 11416, 3080, 1.32, "w"),
+                ("place", "East Stoke", 13268, 1699, 1.32, "e"),
+            ],
+        ),
     ),
     "danube-vienna": dict(
         source=AUSTRIA,
@@ -384,6 +437,15 @@ RIVERS = {
             ("place", "Aspern", 15561, 13605, 1.1, "e"),
             ("place", "Fischamend", 25436, 2629, 1.1, "w"),
         ],
+        story=dict(
+            left=11000, title_at=(2.5, 51.4), north_at=(42.5, 66), legend_at=(2.5, 59.4), credit_width=36,
+            labels=[
+                ("water", "D o n a u", 17050, 4480, 1.8, -30),
+                ("water", "→", 18310, 3740, 1.8, -30),
+                ("water", "L o b a u", 17760, 10300, 1.6, 0),
+                ("place", "Aspern", 15561, 13605, 1.3, "e"),
+            ],
+        ),
     ),
     "ebro-milagro": dict(
         source=NAVARRE,     # it also covers the Rioja side of the river here. The national service gives only whole metres
@@ -423,5 +485,12 @@ RIVERS = {
             ("place", "Rincón de Soto", 2849, 2469, 1.3, "w"),
             ("place", "Villafranca", 11307, 7340, 1.1, "e"),
         ],
+        story=dict(
+            left=7000, title_at=(2.5, 17), north_at=(42.5, 14.5), legend_at=(2.5, 27), credit_width=18,
+            labels=[
+                ("water", "A r a g ó n", 9660, 4200, 1.5, -69),
+                ("place", "Milagro", 10074, 3367, 1.6, "w"),
+            ],
+        ),
     ),
 }

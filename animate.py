@@ -1,5 +1,6 @@
-"""An animated GIF of the phone map: python animate.py rhine-speyer, after `render.py rhine-speyer portrait`.
+"""An animated GIF of the phone map: python animate.py rhine-speyer.
 python animate.py rhine-speyer mp4 makes a video instead, larger and smoother, for Instagram.
+python animate.py rhine-speyer story makes the video in 9:16, story.mp4.
 From the river alone the light climbs from the lowest ground to the highest, then sinks back. Writes output/<name>/reveal.gif or reveal.mp4.
 It shows height above the river, not a flood."""
 import os
@@ -7,9 +8,10 @@ import sys
 
 import numpy as np
 import rasterio
-from PIL import Image, ImageFilter
+from PIL import Image
 
-from render import HERE, LIGHT, PALETTES, WATER, colour, height_position, rgb
+import render
+from render import HERE, LIGHT, PALETTES, PHONE, WATER, height_position, phone_layout, rgb
 from rivers import RIVERS
 
 SOFT = 0.06  # width of the edge of the light, as a part of the colour ramp
@@ -20,46 +22,41 @@ def smooth(v):
     return v * v * (3 - 2 * v)
 
 
-def main(name, video=False):
-    size = (1080, 1350) if video else (640, 800)
+def main(name, kind="gif"):
+    phone = "story" if kind == "story" else "portrait"
+    size = {"gif": (640, 800), "mp4": (1080, 1350), "story": PHONE["story"]}[kind]
     river = RIVERS[name]
-    x0, y0, x1, y1 = river["bounds"]
-    y1 -= river["portrait"].get("above", 0)
-    layout, cell, water = river["portrait"], river["cell"] * 2, river.get("water", WATER)
+    layout, (x0, _, x1, _) = phone_layout(river, phone)
+    cell, water = river["cell"] * 2, river.get("water", WATER)
     palette = PALETTES[river["palette"]]
 
     def read(path):
         with rasterio.open(os.path.join(HERE, path)) as f:
             z = f.read(1, out_shape=(f.height // 2, f.width // 2), resampling=rasterio.enums.Resampling.average)
-        return z[round(layout.get("above", 0) / cell):, round(layout["left"] / cell):round((layout["left"] + 0.8 * (y1 - y0)) / cell)]
+        return z[round(layout.get("above", 0) / cell):, round(layout["left"] / cell):round((layout["left"] + x1 - x0) / cell)]
 
-    rem, dem = read(f"output/{name}/rem.tif"), read(f"data/{name}/dem.tif")
-    bare = Image.fromarray(colour(rem, dem, cell, water, river["top"], palette)).resize(size, Image.LANCZOS)
-    page = Image.open(os.path.join(HERE, "output", name, "portrait.jpg")).resize(size, Image.LANCZOS)
-    full = np.asarray(page, "float32")
-    # the text is what the finished map has and the bare one has not
-    text = np.abs(full - np.asarray(bare, "float32")).max(-1) > 24
-    text = Image.fromarray((text * 255).astype("uint8")).filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.GaussianBlur(0.6))
-    text = np.asarray(text, "float32") / 255
+    rem = read(f"output/{name}/rem.tif")
+    # the same page twice, on lit and on dark ground, so the text is there in every frame
+    full, night = (np.asarray(render.main(name, 2, phone, n).resize(size, Image.LANCZOS), "float32").copy() for n in (False, True))
     t = np.asarray(Image.fromarray(height_position(rem, water, river["top"]).astype("float32")).resize(size, Image.BOX)).copy()
     # the bar of the legend lights up with the map
-    u = size[1] / 56.25
+    u = size[0] / 45
     bx, by = (round(v * u) for v in layout["legend_at"])
     bar = np.s_[by - 3:by + round(1.1 * u) + 4, bx - 3:bx + round(20 * u) + 4]
     t[bar] = np.linspace(0, 1, t[bar].shape[1])
-    text[bar] = 0
-    night = rgb(palette[-1]) * 255 * 0.75
+    dark = rgb(palette[-1]) * 255 * 0.75
+    night[bar] = dark
+    ground_only = (np.abs(night - dark).max(-1) < 3).astype("float32")  # the glow leaves the text alone
 
     def frame(front):
         lit = smooth((front - t) / SOFT + 1)
-        glow = 0.35 * (1 - t) * np.clip(1 - ((t - front) / 0.05) ** 2, 0, 1) * (t > 0.02)  # none on the hills, where it would be grey
+        glow = 0.35 * (1 - t) * np.clip(1 - ((t - front) / 0.05) ** 2, 0, 1) * (t > 0.02) * ground_only  # none on the hills, where it would be grey
         ground = night + (full - night) * lit[..., None]
-        ground += (rgb(LIGHT) * 255 - ground) * glow[..., None]
-        return ground + (full - ground) * text[..., None]
+        return ground + (rgb(LIGHT) * 255 - ground) * glow[..., None]
 
-    if video:
+    if kind != "gif":
         import imageio_ffmpeg
-        path = os.path.join(HERE, "output", name, "reveal.mp4")
+        path = os.path.join(HERE, "output", name, "story.mp4" if kind == "story" else "reveal.mp4")
         writer = imageio_ffmpeg.write_frames(path, size, fps=30, codec="libx264", pix_fmt_out="yuv420p", macro_block_size=2, quality=None, bitrate=None,
                                              output_params=["-crf", "17", "-preset", "slow", "-movflags", "+faststart"])
         writer.send(None)
@@ -85,4 +82,4 @@ def main(name, video=False):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1], sys.argv[2:] == ["mp4"])
+    main(*sys.argv[1:3])

@@ -13,6 +13,7 @@ instead of above the sea, which brings out old channels, scroll bars and terrace
     python render.py loire-digoin     # map.png in full size and map.jpg
     python render.py loire-digoin portrait  # portrait.jpg, 4:5 for phones
     python animate.py loire-digoin    # reveal.gif: the phone map lights up from the river to the hills. Add mp4 for a video
+    python animate.py loire-digoin story  # story.mp4 and the still story.jpg, 9:16 for Instagram Stories
     python sheet.py                   # all rivers on one sheet: same scale, same 0 to 10 m for all
     python sheet.py portrait          # the same for phones, 4:5
     python test_rem.py

@@ -1,6 +1,7 @@
 """Colour a REM and lay out the map: python render.py loire-digoin [scale], where a scale of 4 makes a quick preview.
 Writes output/<name>/map.png and map.jpg (at most 4096 px wide), or preview.jpg.
-python render.py danube-vienna portrait makes portrait.jpg, 4:5 for phones: a strip of the same map with the layout from `portrait` in rivers.py."""
+python render.py danube-vienna portrait makes portrait.jpg, 4:5 for phones: a strip of the same map with the layout from `portrait` in rivers.py.
+python render.py loire-digoin story makes story.jpg, 9:16 for Instagram Stories: `portrait` with the changes from `story`."""
 import json
 import os
 import sys
@@ -33,6 +34,7 @@ PALETTES = {
 GAMMA = 0.7  # below 1: more of the colours go to the first metres, where the old channels are
 WATER = 0.4  # metres, or water in rivers.py: everything lower gets the colour of the water, because lidar heights on water are only noise
 LIGHT = "#f4f1e4"
+PHONE = {"portrait": (1600, 2000), "story": (1080, 1920)}  # pixels. Stories hide about the top and bottom 13% behind buttons: no text there
 SANS, SERIF, ITALIC = "segoeui.ttf", "georgia.ttf", "georgiai.ttf"  # fonts of Windows
 
 
@@ -114,15 +116,23 @@ def minimap(river, tall, palette):
     return tile.resize((tile.width // 4, tall), Image.LANCZOS)
 
 
-def main(name, scale, portrait=False):
+def phone_layout(river, phone):
+    """The settings of a phone map and its extent."""
+    layout = river["portrait"] | (river["story"] if phone == "story" else {})
+    x0, y0, _, y1 = river["bounds"]
+    x0, y1 = x0 + layout["left"], y1 - layout.get("above", 0)
+    return layout, (x0, y0, x0 + (y1 - y0) * PHONE[phone][0] / PHONE[phone][1], y1)
+
+
+def main(name, scale, phone=None, night=False):
+    """`night` is for animate.py: the same phone map with all the ground dark, returned and not saved."""
     river = RIVERS[name]
     x0, y0, x1, y1 = river["bounds"]
     left = above = 0  # metres cut off on the left and at the top
-    if portrait:
-        river = {k: v for k, v in river.items() if k != "minimap"} | river["portrait"]
+    if phone:
+        layout, (x0, y0, x1, y1) = phone_layout(river, phone)
+        river = {k: v for k, v in river.items() if k != "minimap"} | layout
         left, above = river["left"], river.get("above", 0)
-        y1 -= above
-        x0, x1 = x0 + left, x0 + left + 0.8 * (y1 - y0)
     cell = river["cell"] * scale
     palette = PALETTES[river["palette"]]
     water_top = river.get("water", WATER)
@@ -140,10 +150,12 @@ def main(name, scale, portrait=False):
         return height_position(metres, water_top, river["top"])
 
     image = colour(rem, dem, cell, water_top, river["top"], palette)
+    if night:
+        image[:] = 0.75 * 255 * rgb(dark)
     page = Image.fromarray(image)
     draw = ImageDraw.Draw(page)
     w, h = page.size
-    u = h / 56.25  # layout unit: 1% of the width of the landscape map. The portrait is 45 wide, so its text is larger on a phone
+    u = w / (45 if phone else 100)  # layout unit: 1% of the width of the landscape map. Phone maps are 45 wide, so their text is larger
 
     def text(x, y, words, size, font=SANS, fill=LIGHT, anchor="ls", halo=None):
         draw.text((x * u, y * u), words, font=ImageFont.truetype(font, round(size * u)), fill=fill, anchor=anchor,
@@ -215,8 +227,10 @@ def main(name, scale, portrait=False):
         page.paste(tile, tuple(round(v * u) for v in river["minimap_at"][:2]), tile)
 
     folder = os.path.join(HERE, "output", name)
-    if portrait:
-        return page.resize((1600, 2000), Image.LANCZOS).save(os.path.join(folder, "portrait.jpg"), quality=90)
+    if phone:
+        if not night:
+            page.resize(PHONE[phone], Image.LANCZOS).save(os.path.join(folder, f"{phone}.jpg"), quality=90)
+        return page
     if scale > 1:
         return page.save(os.path.join(folder, "preview.jpg"), quality=90)
     page.save(os.path.join(folder, "map.png"))
@@ -225,9 +239,7 @@ def main(name, scale, portrait=False):
 
 
 if __name__ == "__main__":
-    if sys.argv[2:] == ["portrait"]:
-        main(sys.argv[1], 2, True)
-    elif sys.argv[2:] == ["portrait", "4"]:
-        main(sys.argv[1], 4, True)
+    if sys.argv[2:3] and sys.argv[2] in PHONE:
+        main(sys.argv[1], int(sys.argv[3]) if len(sys.argv) > 3 else 2, sys.argv[2])
     else:
         main(sys.argv[1], int(sys.argv[2]) if len(sys.argv) > 2 else 1)

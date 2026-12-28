@@ -12,32 +12,33 @@ from rasterio.windows import from_bounds
 from render import HERE, LIGHT, PALETTES, SANS, SERIF, WATER, colour, height_position, ramp
 from rivers import RIVERS
 
-# south-west corner of each tile, in metres east and north of that of the map, and how much further north the lower tile
-# of the portrait starts. In both layouts the two Danubes stand in the last column
-TILES = {
-    "loire-digoin": (8200, 0, 2000), "garonne-castelsarrasin": (3200, 2700, 3000),
-    "rhine-speyer": (9800, 700, 1200), "danube-straubing": (4300, 1600, 1500),
-    "severn-welshpool": (3600, 0, 2300), "wye-glasbury": (3600, 0, 1600),
-    "trent-newark": (8200, 500, 1000), "danube-vienna": (14400, 6200, 500),
+# middle of each tile, in metres east and north of the south-west corner of that map
+MIDDLES = {
+    "loire-digoin": (14200, 4600), "garonne-castelsarrasin": (8400, 6750), "ebro-milagro": (8600, 3700),
+    "rhine-speyer": (15000, 4900), "danube-straubing": (10300, 5500), "danube-vienna": (19800, 10100),
+    "severn-welshpool": (9900, 4600), "wye-glasbury": (9500, 4400), "trent-newark": (13600, 4650),
 }
 PLACES = {"danube-vienna": "The Lobau, Vienna"}  # where the tile shows less than the map
-ACROSS = 10800  # metres, the same in every tile
+ACROSS = 9000  # metres, the same in every tile
 TOP = 10
 DARK, SOFT = "#121417", "#aeb0ac"
 # in % of the width of the page; text sizes in the order title, line below it, river, place, legend, author, sources
-LANDSCAPE = dict(size=(3840, 2160), columns=4, margin=3, gap=1.2, tall=16.95, first=10.6, pitch=20.55, text=(3.4, 1.15, 1.7, 0.95, 1.05, 0.9, 0.68),
-                 title=(6, 8.6), legend=(2, 4.4, 0.36), credits=53.2, label=2.1)
-PORTRAIT = dict(size=(3200, 4000), columns=2, margin=4, gap=2, tall=17.1, first=14.2, pitch=22.1, text=(6.6, 2.3, 3.4, 2, 2.1, 1.9, 1.3),
-                title=(8.2, 11.8), legend=(0, 107, 0.36), credits=115.6, label=3.4)
+# legend: x, y, width. scale: x, y. north: y, at the right margin. The landscape has them in the place of a tenth tile
+LANDSCAPE = dict(size=(3840, 2160), columns=5, margin=3, gap=1.2, tall=16, first=9.4, pitch=20.8, text=(3.4, 1.15, 1.7, 0.95, 1.05, 0.9, 0.68),
+                 title=(5.2, 7.6), legend=(79.16, 32, 17.84), scale=(79.16, 40.5), north=46.2, credits=52.6, label=(2, 3.5),
+                 order=("loire-digoin", "garonne-castelsarrasin", "ebro-milagro", "danube-straubing", "rhine-speyer",
+                        "severn-welshpool", "wye-glasbury", "trent-newark", "danube-vienna"))
+PORTRAIT = dict(size=(3200, 4000), columns=3, margin=4, gap=1.6, tall=22.6, first=14.2, pitch=29.9, text=(6.6, 2.3, 3.2, 1.95, 2.1, 1.9, 1.3),
+                title=(8.2, 11.8), legend=(4, 107, 45), scale=(53, 109.9), north=109.9, credits=115.6, label=(3.1, 5.7), order=tuple(MIDDLES))
 
 
-def tile(name, width, height, lift):
+def tile(name, width, height):
     river = RIVERS[name]
     x0, y0, x1, y1 = river["bounds"]
-    east, north, further = TILES[name]
-    west, south = x0 + east, y0 + north + lift * further
-    area = (west, south, west + ACROSS, south + ACROSS * height / width)
-    assert area[2] <= x1 and area[3] <= y1 + 1, f"{name}: the tile is outside the map"
+    high = ACROSS * height / width
+    west = min(x0 + MIDDLES[name][0] - ACROSS / 2, x1 - ACROSS)
+    south = np.clip(y0 + MIDDLES[name][1] - high / 2, y0, y1 - high)
+    area = (west, south, west + ACROSS, south + high)
 
     def read(path):
         with rasterio.open(os.path.join(HERE, *path)) as f:
@@ -64,32 +65,31 @@ def main(portrait=False):
     text(margin, page_is["title"][0], "Where rivers used to run", big, SERIF)
     text(margin + 0.1, page_is["title"][1], "Lidar maps of the ground. Pale curves are mostly old river channels.", below, SANS, SOFT)
 
-    for k, name in enumerate(TILES):
+    for k, name in enumerate(page_is["order"]):
         x, y = column[k % columns], page_is["first"] + k // columns * page_is["pitch"]
-        page.paste(tile(name, round(wide * u), round(tall * u), portrait), (round(x * u), round(y * u)))
-        y += tall + page_is["label"]
-        length = text(x, y, RIVERS[name]["title"], name_size, SERIF)
-        text(x + length + place_size * 0.8, y, PLACES.get(name, RIVERS[name]["subtitle"]), place_size, SANS, SOFT)
+        page.paste(tile(name, round(wide * u), round(tall * u)), (round(x * u), round(y * u)))
+        text(x, y + tall + page_is["label"][0], RIVERS[name]["title"], name_size, SERIF)
+        text(x, y + tall + page_is["label"][1], PLACES.get(name, RIVERS[name]["subtitle"]), place_size, SANS, SOFT)
 
     # one legend for all: a strip of every palette over one row of metres
-    at, y, strip = page_is["legend"]
-    x = column[at]
-    palettes = list(dict.fromkeys(RIVERS[name]["palette"] for name in TILES))
+    (x, y, bar_wide), strip = page_is["legend"], 0.36
+    palettes = list(dict.fromkeys(RIVERS[name]["palette"] for name in page_is["order"]))
     text(x, y - 0.8, "Height above the river (m)", legend_size)
     for k, palette in enumerate(palettes):
-        bar = (ramp(np.linspace(0, 1, round(wide * u)), PALETTES[palette])[None] * 255).astype("uint8").repeat(round((strip - 0.08) * u), 0)
+        bar = (ramp(np.linspace(0, 1, round(bar_wide * u)), PALETTES[palette])[None] * 255).astype("uint8").repeat(round((strip - 0.08) * u), 0)
         page.paste(Image.fromarray(bar), (round(x * u), round(y * u) + k * round(strip * u)))
     y += strip * len(palettes)
     for metres in (0, 1, 2, 3, 5, 7, 10):
-        text(x + wide * height_position(metres, WATER, TOP), y + 0.5 + 0.95 * place_size, f"{metres}{'+' if metres == TOP else ''}", place_size, SANS, SOFT, "ms")
+        text(x + bar_wide * height_position(metres, WATER, TOP), y + 0.5 + 0.95 * place_size, f"{metres}{'+' if metres == TOP else ''}", place_size, SANS, SOFT, "ms")
 
     # scale bar and north arrow, larger where the text is
-    x, hair, k = column[at + 1], max(1, round(0.07 * u)), place_size / 0.95
+    (x, y), hair, k = page_is["scale"], max(1, round(0.07 * u)), place_size / 0.95
     end = x + 2000 / ACROSS * wide
     draw.line((x * u, y * u, end * u, y * u), fill=LIGHT, width=hair)
     for tick, high in ((x, 0.6), ((x + end) / 2, 0.3), (end, 0.6)):
         draw.line((tick * u, y * u, tick * u, (y - high * k) * u), fill=LIGHT, width=hair)
     text(end + 0.6 * k, y, "2 km, all maps", place_size, SANS, LIGHT, "lm")
+    y = page_is["north"]
     half, high = 0.55 * k ** 0.5, 2.6 * k ** 0.5
     x = 100 - margin - half
     draw.polygon([(x * u, (y - high) * u), ((x + half) * u, y * u), (x * u, (y - half) * u), ((x - half) * u, y * u)], fill=LIGHT)
@@ -98,7 +98,7 @@ def main(portrait=False):
     # credits, in lines as wide as the tiles
     y = page_is["credits"]
     text(margin, y, "Map by Joseph Davies, using Dan Coe's REM method", author_size)
-    sources = "; ".join(dict.fromkeys(RIVERS[name]["source"]["credit"].removeprefix("Elevation: ") for name in TILES))
+    sources = "; ".join(dict.fromkeys(RIVERS[name]["source"]["credit"].removeprefix("Elevation: ") for name in page_is["order"]))
     font, line, y = ImageFont.truetype(SANS, round(source_size * u)), "", y + 1.1 * author_size + 0.2
     for word in f"Elevation: {sources}. River lines: © OpenStreetMap contributors.".split() + [None]:
         if word is None or font.getlength(f"{line} {word}") > (100 - 2 * margin) * u:

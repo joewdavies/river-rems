@@ -1,6 +1,6 @@
 # River REMs
 
-![Eight stretches of river, coloured by height above the river](docs/sheet.jpg)
+![Nine stretches of river, coloured by height above the river](docs/sheet.jpg)
 
 Maps of European rivers from open lidar, as relative elevation models (REMs): colours show the height above the river
 instead of above the sea, which brings out old channels, scroll bars and terraces. The method is Dan Coe's

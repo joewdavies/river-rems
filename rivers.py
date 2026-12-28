@@ -34,6 +34,15 @@ ENGLAND = dict(
     credit="Elevation: © Environment Agency (Open Government Licence)",
 )
 
+NAVARRE = dict(
+    crs=25830,
+    wcs="https://idena.navarra.es/ogc/wcs",
+    layer="IDENA.WCS__ELEVAC_Ras_MDT_2M",
+    native=2,   # metres, where it is not finer than the map
+    workers=4,
+    credit="Elevation: © Gobierno de Navarra, IDENA (CC BY 4.0, modified)",
+)
+
 # cogs: several large files, in another CRS than the map (their grid is turned by 5 degrees at Vienna)
 AUSTRIA = dict(
     crs=25833,
@@ -373,6 +382,45 @@ RIVERS = {
             ("place", "Schwechat", 14777, 5217, 1.1, "e"),
             ("place", "Aspern", 15561, 13605, 1.1, "e"),
             ("place", "Fischamend", 25436, 2629, 1.1, "w"),
+        ],
+    ),
+    "ebro-milagro": dict(
+        source=NAVARRE,     # it also covers the Rioja side of the river here. The national service gives only whole metres
+        bounds=(592000, 4674000, 606400, 4682100),
+        cell=2,
+        osm_name="Río Ebro",
+        pieces=(0,),
+        width=120,
+        top=10,
+        palette="olive",
+        title="Ebro",
+        subtitle="Near Calahorra, Spain",
+        title_at=(33, 9),
+        legend_at=(4, 44.5),
+        credit_width=24,
+        portrait=dict(
+            left=5600,
+            title_at=(2.5, 9),
+            north_at=(42.5, 6.6),
+            legend_at=(2.5, 18.2),
+            credit_width=20,
+            author_width=18,
+            labels=[
+                ("water", "A r a g ó n", 9500, 4120, 1.5, -69),
+                ("place", "Milagro", 10074, 3367, 1.6, "w"),
+            ],
+        ),
+        minimap=("ESP", "Ebro"),
+        minimap_at=(86, 13, 8),
+        north_at=(96, 6.6),
+        labels=[
+            ("water", "E b r o", 5800, 4640, 1.7, -27),
+            ("water", "→", 6480, 4290, 1.7, -27),
+            ("water", "A r a g ó n", 9000, 5000, 1.4, -69),
+            ("water", "→", 9370, 4040, 1.4, -69),
+            ("place", "Milagro", 10074, 3367, 1.3, "w"),
+            ("place", "Rincón de Soto", 2849, 2469, 1.3, "w"),
+            ("place", "Villafranca", 11307, 7340, 1.1, "e"),
         ],
     ),
 }

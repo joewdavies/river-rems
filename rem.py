@@ -147,8 +147,8 @@ def fetch_dem(source, bounds, cell, path, near=None):
     if not os.path.exists(path):
         x0, y0, x1, y1 = bounds
         z = np.empty((round((y1 - y0) / cell), round((x1 - x0) / cell)), "float32")
-        # cells per tile: the WMS servers fail on much larger ones. The WCS (England) refuses parallel requests: few, large, one by one
-        n, workers = (1000, 1) if "wcs" in source else (500, 8)
+        # cells per tile: the WMS servers fail on much larger ones. The WCS of England refuses parallel requests: few, large, one by one
+        n, workers = (1000, source.get("workers", 1)) if "wcs" in source else (500, 8)
 
         def tile(at):
             i, j = at
@@ -165,7 +165,7 @@ def fetch_dem(source, bounds, cell, path, near=None):
             if "wcs" in source:
                 r = get(source["wcs"], params=[
                     ("service", "WCS"), ("version", "2.0.1"), ("request", "GetCoverage"), ("format", "image/tiff"), ("CoverageId", source["layer"]),
-                    ("subset", f"E({bbox[0]},{bbox[2]})"), ("subset", f"N({bbox[1]},{bbox[3]})"), ("scalefactor", 2 / cell)])
+                    ("subset", f"E({bbox[0]},{bbox[2]})"), ("subset", f"N({bbox[1]},{bbox[3]})"), ("scalefactor", source["native"] / cell if "native" in source else 2 / cell)])  # Navarre answers with at most 1000 x 1000
             else:
                 r = get(source["wms"], params=dict(
                     SERVICE="WMS", VERSION="1.3.0", REQUEST="GetMap", STYLES="", CRS=f"EPSG:{source['crs']}", FORMAT="image/geotiff",
@@ -173,7 +173,8 @@ def fetch_dem(source, bounds, cell, path, near=None):
             r.raise_for_status()
             with rasterio.MemoryFile(r.content) as m, m.open() as f:
                 a = f.read(1)
-            z[i:i + h, j:j + w] = a.reshape(h, 2, w, 2).mean((1, 3))
+            k = a.shape[0] // h  # 1 where the server is asked for the cells of the map
+            z[i:i + h, j:j + w] = a.reshape(h, k, w, k).mean((1, 3))
 
         if "tiles" in source:
             z = fetch_tiles(source, bounds, cell, near)

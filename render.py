@@ -27,6 +27,7 @@ PALETTES = {
     "forest": ("#fcf9ea", "#e7edc8", "#b1d08a", "#6aa25d", "#3a7649", "#204c34", "#0f261d"),
     "rose": ("#fff7ef", "#ffe1dc", "#fbaab3", "#df607e", "#af305a", "#6f203f", "#341423"),
     "cobalt": ("#fcf9ec", "#d5eef8", "#97cbf0", "#5795d8", "#3364b6", "#233e7c", "#141f3d"),
+    "olive": ("#fcf9ea", "#ecedbe", "#c4cc6d", "#8f9a34", "#636e22", "#3f4717", "#1f230f"),
     "gold": ("#fcf9ea", "#f5e9bc", "#e7bf56", "#b98722", "#8a5c18", "#5b3915", "#2d1c0f"),
 }
 GAMMA = 0.7  # below 1: more of the colours go to the first metres, where the old channels are
@@ -180,7 +181,7 @@ def main(name, scale, portrait=False):
 
     # credits: the author on one line, the sources in lines no wider than the dark ground next to the valley
     y += 2.4
-    for words, size, fill, wide in (("Map: Joseph Davies, using Dan Coe's REM method", 0.95, LIGHT, river.get("author_width", 90)),
+    for words, size, fill, wide in (("Map by Joseph Davies, using Dan Coe's REM method", 0.95, LIGHT, river.get("author_width", 90)),
                               (f"{river['source']['credit']}. River line and names: © OpenStreetMap contributors. EPSG:{river['source']['crs']}", 0.8, soft, river.get("credit_width", 90))):
         font, line = ImageFont.truetype(SANS, round(size * u)), ""
         for word in words.split() + [None]:

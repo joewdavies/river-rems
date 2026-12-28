@@ -97,7 +97,7 @@ def main(portrait=False):
 
     # credits, in lines as wide as the tiles
     y = page_is["credits"]
-    text(margin, y, "Map: Joseph Davies, using Dan Coe's REM method", author_size)
+    text(margin, y, "Map by Joseph Davies, using Dan Coe's REM method", author_size)
     sources = "; ".join(dict.fromkeys(RIVERS[name]["source"]["credit"].removeprefix("Elevation: ") for name in TILES))
     font, line, y = ImageFont.truetype(SANS, round(source_size * u)), "", y + 1.1 * author_size + 0.2
     for word in f"Elevation: {sources}. River lines: © OpenStreetMap contributors.".split() + [None]:

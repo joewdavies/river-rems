@@ -17,7 +17,7 @@ instead of above the sea, which brings out old channels, scroll bars and terrace
     python test_rem.py
 
 Maps so far: Loire at Digoin (teal), Rhine at Speyer (ember), Danube at Straubing (violet), Garonne at Castelsarrasin (forest),
-Severn south of Welshpool (rose), Wye at Glasbury (cobalt), Trent at Newark (gold), Danube at Vienna (violet).
+Severn south of Welshpool (rose), Wye at Glasbury (cobalt), Trent at Newark (gold), Danube at Vienna (violet), Ebro near Calahorra (olive).
 
 Rivers are entries in `rivers.py`. The fonts are those of Windows. The minimaps need three files of Natural Earth (public domain) in
 `data/natural-earth`: ne_10m_admin_0_countries, ne_10m_rivers_lake_centerlines and ne_10m_rivers_europe, as .geojson.
@@ -46,6 +46,7 @@ along their course with a flow arrow, title and legend on dark ground, and alway
 A river has either a WMS that gives real heights (France), files per km² (German states), or one or more large files read in windows (Wales, Austria). Check the type of the numbers first:
 the WCS of Baden-Württemberg gives whole metres, which is useless here, so its files are used. The Polish service did not answer.
 The service of the Environment Agency (England) refuses many requests in a row, so a map there needs slow, single requests.
+The national service of Spain gives whole metres too; the one of Navarre gives exact heights, at most 1000 x 1000 at a time.
 Where two states meet, `rem.py` prints the height difference between them.
 
 ## Limits
